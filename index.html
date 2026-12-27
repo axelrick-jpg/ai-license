@@ -50,9 +50,9 @@ details{font-size:14px;color:var(--muted)} a{color:var(--blue)}
 <main id="app"></main>
 <script>
 const Q=[
-['ai','내 하루는 모니터와 눈싸움하며 글·숫자·이미지를 주무르다 끝난다.'],
-['ai','내 업무 인수인계서를 쓰면 A4 한 장에 다 들어가고 여백도 남는다.'],
-['ai','AI가 써 준 걸 "밤새 했습니다" 하고 내도 아무도 모를 것 같다.'],
+['ai','내 하루는 모니터 밖에서 벌어지는 일이 더 많다.'],
+['ai','내 업무 인수인계서를 쓰면 책 한 권이 나오고, 그래도 빠진 게 있다.'],
+['ai','AI에게 내 일을 시켰더니 \'그건 직접 하셔야겠는데요\' 할 것 같다.'],
 ['hu','"부장님 표정 보니 오늘은 결재 올리면 안 되겠다" 같은 눈치가 내 핵심 업무다.'],
 ['hu','내가 자리를 비우면 누군가 "이거 와서 직접 봐야 하는데…" 하고 애타게 찾는다.'],
 ['ad','5년 뒤 내 책상에 로봇이 앉아 있는 상상을 해 보고, 다음 자리를 슬쩍 알아봤다.','관심'],
@@ -82,7 +82,8 @@ const app=document.getElementById('app');
 function el(html){app.innerHTML=html}
 function avg(k){const v=S.a.filter((_,i)=>Q[i][0]===k);return v.reduce((s,x)=>s+x,0)/v.length}
 function scores(a){
- const ai=(avg('ai')-1)*25,hu=(avg('hu')-1)*25,ad=(avg('ad')-1)*25,so=(3-avg('so'))*50;
+ const ai=(5-avg('ai'))*25, // AI 노출도: 1~3번에 '그렇다'일수록 낮아짐
+  hu=(avg('hu')-1)*25,ad=(avg('ad')-1)*25,so=(3-avg('so'))*50;
  const job=.35*(100-ai)+.25*hu+.40*ad;
  return{ai,hu,ad,so,job,total:Math.round(.6*job+.4*so)}}
 const TYPES={ // 방패(일) · 적응 · 연결
