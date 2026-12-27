@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 시대 생존력 테스트</title>
+<meta name="claude:search" content="AI 시대에 일과 사회생활을 얼마나 잘 이어갈지 12문항으로 알아보는 재미용 테스트입니다. 답하면 100점 만점 점수와 유형이 적힌 사원증, 영역별 막대, 이번 주 미션이 나옵니다. 심리테스트나 직업 생존 퀴즈 같은 도구입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 레이아웃: 한 화면 한 질문 → 결과는 목에 거는 '인간 사원증' */
+:root{--bg:#e8ecf6;--card:#fff;--ink:#141a3a;--muted:#59607e;--blue:#2b46e0;--on-blue:#fff;--pop:#ffd93d;--back:#ffb38a;--line:#cbd2e6;
+--display:'Black Han Sans','IBM Plex Sans KR',sans-serif;--body:'IBM Plex Sans KR',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1330;--card:#1a2047;--ink:#eef0ff;--muted:#a9b0d6;--blue:#8c9dff;--on-blue:#0f1330;--line:#353d6e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1330;--card:#1a2047;--ink:#eef0ff;--muted:#a9b0d6;--blue:#8c9dff;--on-blue:#0f1330;--line:#353d6e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);word-break:keep-all}
+main{max-width:440px;margin:0 auto;padding:28px 18px 48px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:44px} h1 mark{background:var(--pop);color:#141a3a;padding:0 6px}
+h2{font-size:27px} p{margin:0} .muted{color:var(--muted);font-size:14px}
+button{font:600 16px var(--body);cursor:pointer;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:13px 16px;text-align:left}
+button:hover{border-color:var(--blue)} button:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--on-blue);text-align:center}
+button.on{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.progress{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.progress i{display:block;height:100%;background:var(--blue)}
+.badge{background:var(--card);border-radius:22px;border:2px solid var(--ink);overflow:hidden}
+.badge header{background:var(--blue);color:var(--on-blue);padding:12px 20px;text-align:center;font-weight:600}
+.hero{width:170px;height:170px;align-self:center}
+button.back{align-self:flex-start;background:var(--back);border-color:var(--back);color:#141a3a;padding:8px 18px;border-radius:99px;font-size:14px}
+button.back:hover{border-color:var(--ink)}
+.badge .in{padding:20px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.score{font:400 108px/1 var(--display);font-variant-numeric:tabular-nums}.score small{font-size:24px;color:var(--muted)}.score span{font-size:54px;margin-left:4px}
+.issuer{position:relative;align-self:center;margin-top:14px;padding:20px 76px 20px 0;font:400 25px/1.3 var(--display);white-space:nowrap}
+.notice{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.seal{position:absolute;right:0;top:50%;width:70px;height:70px;transform:translateY(-50%) rotate(-8deg);opacity:.88}
+.type{font:400 28px/1.3 var(--display);background:var(--pop);color:#141a3a;align-self:center;padding:4px 14px;transform:rotate(-2deg)}
+.bar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}.bar b{font-variant-numeric:tabular-nums}
+.bar .track{grid-column:1/-1;position:relative;padding:4px 0}
+.bar .track::after{content:"";position:absolute;left:70%;top:0;bottom:0;width:3px;margin-left:-1px;background:#d92b2b;border-radius:2px}
+.safe{font-size:11px;background:#d92b2b;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px}
+.legend{font-size:13px;color:var(--muted);text-align:right}.legend i{display:inline-block;width:3px;height:12px;background:#d92b2b;margin-right:6px;vertical-align:-1px}
+ol{margin:0;padding-left:20px} li{margin-bottom:6px}
+details{font-size:14px;color:var(--muted)} a{color:var(--blue)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const Q=[
+['ai','내 하루는 모니터와 눈싸움하며 글·숫자·이미지를 주무르다 끝난다.'],
+['ai','내 업무 인수인계서를 쓰면 A4 한 장에 다 들어가고 여백도 남는다.'],
+['ai','AI가 써 준 걸 "밤새 했습니다" 하고 내도 아무도 모를 것 같다.'],
+['hu','"부장님 표정 보니 오늘은 결재 올리면 안 되겠다" 같은 눈치가 내 핵심 업무다.'],
+['hu','내가 자리를 비우면 누군가 "이거 와서 직접 봐야 하는데…" 하고 애타게 찾는다.'],
+['ad','5년 뒤 내 책상에 로봇이 앉아 있는 상상을 해 보고, 다음 자리를 슬쩍 알아봤다.','관심'],
+['ad','내 커리어의 운전대는 내가 잡고 있다. 회사는 조수석이다.','주도성'],
+['ad','"누르지 마시오" 버튼도, 새로 나온 AI 도구도 일단 눌러 봐야 직성이 풀린다.','호기심'],
+['ad','무인도에 떨어져도 사흘이면 코코넛 장사를 시작할 자신이 있다.','자신감'],
+['so','점심에 "뭐 먹지"보다 "누구랑 먹지"가 더 어려운 때가'],
+['so','나만 빠진 단톡방이 어딘가 있을 것 같은 기분이 드는 때가'],
+['so','회식 한복판에서 혼자 무인도에 있는 기분이 드는 때가']];
+const AGREE=['에이, 절대 아님','딱히?','음… 반반','좀 찔린다','완전 내 얘기'];
+const OFTEN=['거의 없다','가끔 훅 온다','자주, 지금도'];
+const MISSION={
+ai:['반복 업무 하나를 골라 AI에게 시켜 보고, 내가 고친 부분을 적기','"내가 책임지고 판단하는 일"을 세 가지 써 보기'],
+hu:['메신저로 하던 이야기 하나를 만나서 하기','현장이나 고객을 직접 보러 한 번 가기'],
+ad:['안 써 본 AI 도구 하나를 30분 만져 보기','1년 뒤 하고 싶은 일을 한 문장으로 적기'],
+so:['연락 끊긴 한 사람에게 먼저 안부 보내기','이번 달 안에 직장 밖 모임 하나 가 보기']};
+// 설정: 여기 두 줄만 바꾸면 됩니다
+const COUNTER=''; // GoatCounter 코드 (artifact 링크에서는 외부 전송이 차단되어 동작하지 않음)
+const LINK='https://axelrick-jpg.github.io/ai-license/';
+const ISSUER='나홀로취업지원청';
+const SEAL=`<svg class="seal" viewBox="0 0 70 70" role="img" aria-label="빨간 도장" fill="#d92b2b"><rect x="3" y="3" width="64" height="64" rx="8" fill="none" stroke="#d92b2b" stroke-width="5"/><g font-family="Black Han Sans,sans-serif" font-size="18" text-anchor="middle"><text x="35" y="30">나홀로</text><text x="35" y="54">청장인</text></g></svg>`;
+if(COUNTER){window.goatcounter={no_onload:true};const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${COUNTER}.goatcounter.com/count`;document.head.appendChild(g)}
+function track(name){window.goatcounter?.count?.({path:name,event:true})}
+const KEY='ai-survival-v1';
+let S={step:-1,a:[]};
+const app=document.getElementById('app');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function el(html){app.innerHTML=html}
+function avg(k){const v=S.a.filter((_,i)=>Q[i][0]===k);return v.reduce((s,x)=>s+x,0)/v.length}
+function scores(a){
+ const ai=(avg('ai')-1)*25,hu=(avg('hu')-1)*25,ad=(avg('ad')-1)*25,so=(3-avg('so'))*50;
+ const job=.35*(100-ai)+.25*hu+.40*ad;
+ return{ai,hu,ad,so,job,total:Math.round(.6*job+.4*so)}}
+const TYPES={ // 방패(일) · 적응 · 연결
+'111':['AI 부리는 마을 이장','일도 튼튼, 배움도 빠름, 사람도 몰림. AI가 와도 "어, 왔니? 저기 앉아" 할 상입니다.'],
+'110':['산속의 AI 도사','실력도 적응력도 만렙인데 점심은 늘 혼밥. 하산해서 사람을 만나세요.'],
+'101':['정 많은 장인','손맛과 인맥으로 버티는 타입. 새 도구만 눌러 보면 무서울 게 없어요.'],
+'100':['무형문화재 후보','내 일은 아무도 못 건드립니다. 문제는 아무도 안 건드려서 조용하다는 것.'],
+'011':['변신 만렙 카멜레온','지금 일은 AI가 힐끔거리지만, 당신은 이미 다음 옷을 입는 중이고 응원단도 있습니다.'],
+'010':['나 홀로 업데이트 중','혼자서도 쑥쑥 배우는 인간 베타버전. 같이 테스트해 줄 동료를 구하세요.'],
+'001':['회식의 요정','AI가 일은 해도 건배사는 못 합니다. 그 인기가 식기 전에 새 기술 하나만!'],
+'000':['절전모드 인간','배터리 3%. 괜찮아요, 충전기는 아래 미션에 꽂혀 있습니다.']};
+// 캐릭터: 직접 그린 SVG
+const O='stroke="#141a3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+const face=(fill='#ffd7b5')=>`<path d="M22 118Q60 78 98 118Z" fill="#2b46e0" ${O}/><circle cx="60" cy="64" r="28" fill="${fill}" ${O}/>`;
+const eyes=`<circle cx="50" cy="62" r="3.5" fill="#141a3a"/><circle cx="70" cy="62" r="3.5" fill="#141a3a"/>`;
+const happy=`<path d="M45 63q5-7 10 0M65 63q5-7 10 0" fill="none" ${O}/>`;
+const smile=`<path d="M50 75q10 10 20 0" fill="none" ${O}/>`;
+const blush=`<circle cx="42" cy="72" r="4" fill="#ff8a8a"/><circle cx="78" cy="72" r="4" fill="#ff8a8a"/>`;
+const ART={
+'AI 부리는 마을 이장':['#bfe8a8',face()+happy+blush+`<path d="M45 76q8-6 15 0q7-6 15 0q-7 9-15 2q-8 7-15-2z" fill="#141a3a"/><path d="M36 44Q38 16 60 16t24 28z" fill="#e9b949" ${O}/><ellipse cx="60" cy="44" rx="42" ry="7" fill="#ffd93d" ${O}/><path d="M88 92l18-6v20l-18-6z" fill="#ff7a59" ${O}/>`],
+'산속의 AI 도사':['#cfe0ff',face()+happy+`<path d="M38 70Q40 112 60 116Q80 112 82 70Q72 82 60 74Q48 82 38 70z" fill="#fff" ${O}/><circle cx="60" cy="28" r="12" fill="#e8e8f0" ${O}/><path d="M36 54Q38 34 60 36t24 18Q72 44 60 46t-24 8z" fill="#e8e8f0" ${O}/><path d="M101 36v78M101 36q-12-2-10-12t14-6" fill="none" ${O}/>`],
+'정 많은 장인':['#ffd1c2',face()+happy+smile+blush+`<path d="M33 52Q60 40 87 52l-1-10Q60 29 34 42z" fill="#fff" ${O}/><circle cx="60" cy="41" r="4" fill="#e0453a"/><path d="M87 46l14-6-4 14z" fill="#fff" ${O}/><path d="M97 98c-8-12-24 0 0 16 24-16 8-28 0-16z" fill="#ff5c77" ${O}/>`],
+'무형문화재 후보':['#ffe9a8',face()+eyes+`<path d="M52 77h16" ${O}/><path d="M36 42l4-26 12 14 8-18 8 18 12-14 4 26z" fill="#ffc21a" ${O}/><rect x="18" y="104" width="84" height="12" rx="3" fill="#b9bfd3" ${O}/><path d="M16 30v12M10 36h12M102 56v12M96 62h12" ${O}/>`],
+'변신 만렙 카멜레온':['#e5ccff',`<path d="M24 98h86" ${O}/><path d="M40 72C14 72 10 108 34 108c16 0 16-22 3-22-9 0-10 11-2 11" fill="none" stroke="#3fae5a" stroke-width="9" stroke-linecap="round"/><path d="M34 72Q40 38 74 42t30 30q-6 20-32 20T34 72z" fill="#5fd078" ${O}/><path d="M56 45q6-20 22-12l6 11" fill="#ffd93d" ${O}/><circle cx="80" cy="62" r="13" fill="#fff" ${O}/><circle cx="83" cy="62" r="5" fill="#141a3a"/><path d="M80 82q12 2 20-7M56 90v8M80 90v8" fill="none" ${O}/><circle cx="54" cy="64" r="5" fill="#ff8a8a"/><circle cx="62" cy="78" r="4" fill="#4aa8ff"/>`],
+'나 홀로 업데이트 중':['#c4f0ee',face()+eyes+`<path d="M52 77q8 4 16 0" fill="none" ${O}/><path d="M32 62Q32 30 60 30t28 32" fill="none" ${O}/><rect x="25" y="56" width="11" height="20" rx="5" fill="#ff7a59" ${O}/><rect x="84" y="56" width="11" height="20" rx="5" fill="#ff7a59" ${O}/><rect x="28" y="10" width="64" height="11" rx="5" fill="#fff" ${O}/><rect x="31" y="13" width="40" height="5" fill="#2b46e0"/>`],
+'회식의 요정':['#ffc9e3',`<path d="M38 78C2 40 0 94 36 96zM82 78c36-38 38 16 2 18z" fill="#fff" ${O}/>`+face()+happy+blush+`<path d="M49 73q11 18 22 0z" fill="#a8323a" ${O}/><ellipse cx="60" cy="24" rx="20" ry="6" fill="none" stroke="#e8a800" stroke-width="4"/><path d="M86 82h18v24H86zM104 87q10 7 0 14" fill="#ffc21a" ${O}/><path d="M86 82q3-9 9-3q6-8 9 3z" fill="#fff" ${O}/>`],
+'절전모드 인간':['#d5d9e6',face('#eecdb4')+`<path d="M44 62h12M64 62h12" ${O}/><ellipse cx="60" cy="78" rx="5" ry="4" fill="#141a3a"/><path d="M34 52Q40 30 62 36q-4-10 6-14q-1 10 8 14q10 6 10 18Q60 34 34 52z" fill="#5a4636" ${O}/><rect x="78" y="92" width="28" height="17" rx="3" fill="#fff" ${O}/><path d="M109 97v7" ${O}/><rect x="82" y="96" width="5" height="9" fill="#e0453a"/><path d="M88 34h10l-10 10h10M99 18h8l-8 8h8" fill="none" ${O}/>`]};
+const hero=n=>`<svg class="hero" viewBox="0 0 120 120" role="img" aria-label="${n} 캐릭터"><circle cx="60" cy="60" r="58" fill="${ART[n][0]}"/>${ART[n][1]}</svg>`;
+function type(r){
+ const shield=(.35*(100-r.ai)+.25*r.hu)/.6;
+ return TYPES[[shield>=50,r.ad>=60,r.so>=60].map(Number).join('')]}
+function bar(n,v){v=Math.round(v);return`<div class="bar"><span>${n}${v>=70?'<em class="safe" style="font-style:normal">안정권</em>':''}</span><b>${v}</b><div class="track"><div class="progress"><i style="width:${v}%"></i></div></div></div>`}
+function render(){
+ save();
+ if(S.step<0){el(`<h1>AI 시대,<br>나는 <mark>몇 점</mark>짜리<br>인간일까?</h1>
+  <p>12문항, 약 2분. 일과 사회생활을 함께 보고 100점 만점 <b>생존 면허증</b>을 발급해 드려요.</p>
+  <button class="main" id="go">검사 시작하기</button>
+  <p class="muted">재미로 보는 테스트입니다. 답은 이 브라우저에만 저장됩니다.</p>`);
+  document.getElementById('go').onclick=()=>{S={step:0,a:[]};track('start');render()};return}
+ if(S.step<Q.length){const [k,t]=Q[S.step];const o=k==='so'?OFTEN:AGREE;
+  el(`<div class="progress"><i style="width:${S.step/Q.length*100}%"></i></div>
+  <p class="muted">${S.step+1} / ${Q.length} · ${{ai:'내 일과 AI',hu:'사람의 영역',ad:'적응력',so:'사람 사이'}[k]}</p>
+  <h2>${t}</h2><div class="stack">${o.map((x,i)=>`<button data-v="${i+1}" class="${S.a[S.step]===i+1?'on':''}">${x}</button>`).join('')}</div>
+  <button class="back" id="back">← 이전으로</button>`);
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.a[S.step]=+b.dataset.v;S.step++;if(S.step===Q.length)track('done');render()});
+  document.getElementById('back').onclick=()=>{S.step--;render()};return}
+ const r=scores(),[name,desc]=type(r);
+ const weak=Object.entries({ai:100-r.ai,hu:r.hu,ad:r.ad,so:r.so}).sort((a,b)=>a[1]-b[1]);
+ const missions=[MISSION[weak[0][0]][0],MISSION[weak[0][0]][1],MISSION[weak[1][0]][0]];
+ el(`<div class="badge"><header>AI 시대 생존 면허증</header><div class="in">
+  ${hero(name)}
+  <div class="score">${r.total}<small>/100</small><span>점</span></div><div class="type">${name}</div><p>${desc}</p><div class="issuer">${ISSUER}${SEAL}</div><p class="notice">※ 본 면허증은 AI시대의 취업에 전혀 도움이 되지 않습니다.</p></div></div>
+  <p class="legend"><i></i>빨간 선 = 안정권 70점</p>
+  ${bar('직업 유지력',r.job)}${bar('사회생활력',r.so)}
+  <h2>세부 능력치</h2>
+  ${bar('AI가 넘보기 어려운 정도',100-r.ai)}${bar('사람·현장 감각',r.hu)}${bar('커리어 적응력',r.ad)}${bar('사람 사이 연결감',r.so)}
+  <h2>이번 주 미션</h2><ol>${missions.map(m=>`<li>${m}</li>`).join('')}</ol>
+  <button class="main" id="copy">친구에게 도전장 복사하기</button><p class="muted" id="msg"></p>
+  <button id="again">다시 검사하기</button>
+  <details><summary>점수는 어떻게 만들었나요?</summary>
+  <p>적응력 4문항은 <a href="https://www.marksavickas.com/files/1_Savickas_bio/Interviews/Savickas%20Publications/Journal%20Articles/Maggoiori_Shortl.pdf">진로적응력 척도(CAAS)</a>의 네 영역인 관심·통제(주도성)·호기심·자신감을, 사람 사이 3문항은 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6449911/">UCLA 3문항 외로움 척도</a>의 구성을 참고해 새로 썼습니다. 원척도 문항이 아니며, 이 테스트는 타당성 검증을 거치지 않았습니다.</p>
+  <p>직업 유지력 = AI가 넘보기 어려운 정도 35% + 사람·현장 25% + 적응력 40%. 총점 = 직업 유지력 60% + 사회생활력 40%.</p><p>유형 8가지는 일의 방패(AI가 넘보기 어려운 정도와 사람·현장 감각), 적응력, 연결감이 각각 높은지 낮은지로 정합니다.</p></details>`);
+ document.getElementById('copy').onclick=async()=>{const url=/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)?location.href.split('#')[0]:LINK,t=`내 AI 시대 생존 면허: ${r.total}점 · ${name}\n너는 몇 점? ${url}\n(${ISSUER} 발급)`,m=document.getElementById('msg');
+  try{await navigator.clipboard.writeText(t);m.textContent='복사했어요: '+t}catch(e){m.textContent='복사가 막혀 있어요. 직접 복사해 주세요: '+t}};
+ document.getElementById('again').onclick=()=>{S={step:-1,a:[]};render()}}
+function start(d){
+ if(d&&d.a)S=d;else try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a)S=s}catch(e){}
+ render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
