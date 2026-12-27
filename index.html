@@ -119,7 +119,8 @@ function render(){
  if(S.step<0){el(`<h1>AI 시대,<br>나는 <mark>몇 점</mark>짜리<br>인간일까?</h1>
   <p>12문항, 약 2분. 일과 사회생활을 함께 보고 100점 만점 <b>생존 면허증</b>을 발급해 드려요.</p>
   <button class="main" id="go">검사 시작하기</button>
-  <p class="muted">재미로 보는 테스트입니다. 답은 이 브라우저에만 저장됩니다.</p>`);
+  <p class="muted">재미로 보는 테스트입니다. 답은 이 브라우저에만 저장됩니다.</p>
+  <p><b>이 검사는 어떠한 개인정보도 수집하지 않습니다.</b></p>`);
   document.getElementById('go').onclick=()=>{S={step:0,a:[]};track('start');render()};return}
  if(S.step<Q.length){const [k,t]=Q[S.step];const o=k==='so'?OFTEN:AGREE;
   el(`<div class="progress"><i style="width:${S.step/Q.length*100}%"></i></div>
