@@ -116,11 +116,11 @@ function type(r){
 function bar(n,v){v=Math.round(v);return`<div class="bar"><span>${n}${v>=70?'<em class="safe" style="font-style:normal">안정권</em>':''}</span><b>${v}</b><div class="track"><div class="progress"><i style="width:${v}%"></i></div></div></div>`}
 function render(){
  save();
- if(S.step<0){el(`<h1>AI 시대<br><mark>적응력</mark> 테스트</h1>
+ if(S.step<0){el(`<h1 style="font-size:36px">AI 시대,<br><mark>적응력</mark> 테스트로<br>내 적성을 찾아보세요</h1>
   <p>12문항, 약 2분. 일과 사회생활을 함께 보고 100점 만점 <b>생존 면허증</b>을 발급해 드려요.</p>
+  <p><b>이 검사는 어떠한 개인정보도 수집하지 않습니다.</b></p>
   <button class="main" id="go">검사 시작하기</button>
-  <p class="muted">재미로 보는 테스트입니다. 답은 이 브라우저에만 저장됩니다.</p>
-  <p><b>이 검사는 어떠한 개인정보도 수집하지 않습니다.</b></p>`);
+  <p class="muted">재미로 보는 테스트입니다. 답은 이 브라우저에만 저장됩니다.</p>`);
   document.getElementById('go').onclick=()=>{S={step:0,a:[]};track('start');render()};return}
  if(S.step<Q.length){const [k,t]=Q[S.step];const o=k==='so'?OFTEN:AGREE;
   el(`<div class="progress"><i style="width:${S.step/Q.length*100}%"></i></div>
@@ -140,12 +140,12 @@ function render(){
   <h2>세부 능력치</h2>
   ${bar('AI가 넘보기 어려운 정도',100-r.ai)}${bar('사람·현장 감각',r.hu)}${bar('커리어 적응력',r.ad)}${bar('사람 사이 연결감',r.so)}
   <h2>이번 주 미션</h2><ol>${missions.map(m=>`<li>${m}</li>`).join('')}</ol>
-  <button class="main" id="copy">친구에게 도전장 복사하기</button><p class="muted" id="msg"></p>
+  <button class="main" id="copy">친구에게 공유 문구 복사하기</button><p class="muted" id="msg"></p>
   <button id="again">다시 검사하기</button>
   <details><summary>점수는 어떻게 만들었나요?</summary>
   <p>적응력 4문항은 <a href="https://www.marksavickas.com/files/1_Savickas_bio/Interviews/Savickas%20Publications/Journal%20Articles/Maggoiori_Shortl.pdf">진로적응력 척도(CAAS)</a>의 네 영역인 관심·통제(주도성)·호기심·자신감을, 사람 사이 3문항은 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6449911/">UCLA 3문항 외로움 척도</a>의 구성을 참고해 새로 썼습니다. 원척도 문항이 아니며, 이 테스트는 타당성 검증을 거치지 않았습니다.</p>
   <p>직업 유지력 = AI가 넘보기 어려운 정도 35% + 사람·현장 25% + 적응력 40%. 총점 = 직업 유지력 60% + 사회생활력 40%.</p><p>유형 8가지는 일의 방패(AI가 넘보기 어려운 정도와 사람·현장 감각), 적응력, 연결감이 각각 높은지 낮은지로 정합니다.</p></details>`);
- document.getElementById('copy').onclick=async()=>{const url=/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)?location.href.split('#')[0]:LINK,t=`내 AI 시대 생존 면허: ${r.total}점 · ${name}\n너는 몇 점? ${url}\n(${ISSUER} 발급)`,m=document.getElementById('msg');
+ document.getElementById('copy').onclick=async()=>{const url=/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)?location.href.split('#')[0]:LINK,t=`AI 시대 적응력 테스트 해봤어요. 저는 ${r.total}점, '${name}'!\n재미로 같이 해볼래요? ${url}\n(${ISSUER} 발급)`,m=document.getElementById('msg');
   try{await navigator.clipboard.writeText(t);m.textContent='복사했어요: '+t}catch(e){m.textContent='복사가 막혀 있어요. 직접 복사해 주세요: '+t}};
  document.getElementById('again').onclick=()=>{S={step:-1,a:[]};render()}}
 function start(d){
