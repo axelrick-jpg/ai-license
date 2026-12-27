@@ -76,10 +76,9 @@ const ISSUER='나홀로취업지원청장 백승렬';
 const SEAL=`<svg class="seal" viewBox="0 0 70 70" role="img" aria-label="빨간 도장" fill="#d92b2b"><rect x="3" y="3" width="64" height="64" rx="8" fill="none" stroke="#d92b2b" stroke-width="5"/><g font-family="Black Han Sans,sans-serif" font-size="18" text-anchor="middle"><text x="35" y="30">나홀로</text><text x="35" y="54">청장인</text></g></svg>`;
 if(COUNTER){window.goatcounter={no_onload:true};const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${COUNTER}.goatcounter.com/count`;document.head.appendChild(g)}
 function track(name){window.goatcounter?.count?.({path:name,event:true})}
-const KEY='ai-survival-v1';
+try{localStorage.removeItem('ai-survival-v1')}catch(e){} // 예전에 저장한 진행 상태 정리
 let S={step:-1,a:[]};
 const app=document.getElementById('app');
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function el(html){app.innerHTML=html}
 function avg(k){const v=S.a.filter((_,i)=>Q[i][0]===k);return v.reduce((s,x)=>s+x,0)/v.length}
 function scores(a){
@@ -117,13 +116,12 @@ function type(r){
  return TYPES[[shield>=50,r.ad>=60,r.so>=60].map(Number).join('')]}
 function bar(n,v){v=Math.round(v);return`<div class="bar"><span>${n}${v>=70?'<em class="safe" style="font-style:normal">안정권</em>':''}</span><b>${v}</b><div class="track"><div class="progress"><i style="width:${v}%"></i></div></div></div>`}
 function render(){
- save();
  if(S.step<0){el(`<h1 style="font-size:36px">AI 시대,<br><mark>적응력</mark> 테스트로<br>내 적성을 찾아보세요</h1>
   <p>12문항, 약 2분. 일과 사회생활을 함께 보고 100점 만점 <b>생존 면허증</b>을 발급해 드려요.</p>
   <div class="crew">${Object.keys(ART).map(hero).join('')}<p>나는 누구일까?</p></div>
   <p><b>이 검사는 어떠한 개인정보도 수집하지 않습니다.</b></p>
   <button class="main" id="go">검사 시작하기</button>
-  <p class="muted">재미로 보는 테스트입니다. 답은 이 브라우저에만 저장됩니다.</p>`);
+  <p class="muted">재미로 보는 테스트입니다. 답은 저장하거나 전송하지 않습니다.</p>`);
   document.getElementById('go').onclick=()=>{S={step:0,a:[]};track('start');render()};return}
  if(S.step<Q.length){const [k,t]=Q[S.step];const o=k==='so'?OFTEN:AGREE;
   el(`<div class="progress"><i style="width:${S.step/Q.length*100}%"></i></div>
@@ -152,7 +150,7 @@ function render(){
   try{await navigator.clipboard.writeText(t);m.textContent='복사했어요: '+t}catch(e){m.textContent='복사가 막혀 있어요. 직접 복사해 주세요: '+t}};
  document.getElementById('again').onclick=()=>{S={step:-1,a:[]};render()}}
 function start(d){
- if(d&&d.a)S=d;else try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a)S=s}catch(e){}
+ if(d&&d.a)S=d;
  render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
