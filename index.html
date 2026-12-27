@@ -70,11 +70,11 @@ hu:['메신저로 하던 이야기 하나를 만나서 하기','현장이나 고
 ad:['안 써 본 AI 도구 하나를 30분 만져 보기','1년 뒤 하고 싶은 일을 한 문장으로 적기'],
 so:['연락 끊긴 한 사람에게 먼저 안부 보내기','이번 달 안에 직장 밖 모임 하나 가 보기']};
 // 설정: 여기 두 줄만 바꾸면 됩니다
-const COUNTER=''; // GoatCounter 코드 (artifact 링크에서는 외부 전송이 차단되어 동작하지 않음)
+const COUNTER='axelrick'; // GoatCounter 코드 (artifact 링크에서는 외부 전송이 차단되어 동작하지 않음)
 const LINK='https://axelrick-jpg.github.io/ai-license/';
 const ISSUER='나홀로취업지원청장 백승렬';
 const SEAL=`<svg class="seal" viewBox="0 0 70 70" role="img" aria-label="빨간 도장" fill="#d92b2b"><rect x="3" y="3" width="64" height="64" rx="8" fill="none" stroke="#d92b2b" stroke-width="5"/><g font-family="Black Han Sans,sans-serif" font-size="18" text-anchor="middle"><text x="35" y="30">나홀로</text><text x="35" y="54">청장인</text></g></svg>`;
-if(COUNTER){window.goatcounter={no_onload:true};const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${COUNTER}.goatcounter.com/count`;document.head.appendChild(g)}
+if(COUNTER){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${COUNTER}.goatcounter.com/count`;document.head.appendChild(g)}
 function track(name){window.goatcounter?.count?.({path:name,event:true})}
 try{localStorage.removeItem('ai-survival-v1')}catch(e){} // 예전에 저장한 진행 상태 정리
 let S={step:-1,a:[]};
@@ -120,7 +120,7 @@ function render(){
  if(S.step<0){el(`<h1 style="font-size:36px">AI 시대,<br><mark>적응력</mark> 테스트로<br>내 적성을 찾아보세요</h1>
   <p>12문항, 약 2분. 일과 사회생활을 함께 보고 100점 만점 <b>생존 면허증</b>을 발급해 드려요.</p>
   <div class="crew">${Object.keys(ART).map(hero).join('')}<p>나는 누구일까?</p></div>
-  <p><b>이 검사는 어떠한 개인정보도 수집하지 않습니다.</b></p>
+  <p><b>이 검사는 어떠한 개인정보도 수집하지 않습니다.</b><br><span class="muted">접속·검사 횟수만 집계합니다.</span></p>
   <button class="main" id="go">검사 시작하기</button>
   <p class="muted">재미로 보는 테스트입니다. 답은 저장하거나 전송하지 않습니다.</p>`);
   document.getElementById('go').onclick=()=>{S={step:0,a:[]};track('start');render()};return}
