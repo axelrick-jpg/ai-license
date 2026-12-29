@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 시대 우리 회사 적응력 진단</title>
+<meta name="description" content="대표나 담당자 한 명이 12문항에 답하면 우리 회사의 AI 적응력 점수와 회사 유형, 이번 달 할 일이 나오는 재미용 진단입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 개인용(../index.html)과 같은 디자인. 한 화면 한 질문 → 결과는 '기업 생존 면허증' */
+:root{--bg:#e8ecf6;--card:#fff;--ink:#141a3a;--muted:#59607e;--blue:#2b46e0;--on-blue:#fff;--pop:#ffd93d;--back:#ffb38a;--line:#cbd2e6;
+--display:'Black Han Sans','IBM Plex Sans KR',sans-serif;--body:'IBM Plex Sans KR',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1330;--card:#1a2047;--ink:#eef0ff;--muted:#a9b0d6;--blue:#8c9dff;--on-blue:#0f1330;--line:#353d6e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1330;--card:#1a2047;--ink:#eef0ff;--muted:#a9b0d6;--blue:#8c9dff;--on-blue:#0f1330;--line:#353d6e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);word-break:keep-all}
+main{max-width:440px;margin:0 auto;padding:28px 18px 48px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:44px} h1 mark{background:var(--pop);color:#141a3a;padding:0 6px}
+h2{font-size:27px} p{margin:0} .muted{color:var(--muted);font-size:14px}
+button{font:600 16px var(--body);cursor:pointer;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:13px 16px;text-align:left}
+button:hover{border-color:var(--blue)} button:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--on-blue);text-align:center}
+button.on{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.progress{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.progress i{display:block;height:100%;background:var(--blue)}
+.badge{background:var(--card);border-radius:22px;border:2px solid var(--ink);overflow:hidden}
+.badge header{background:var(--blue);color:var(--on-blue);padding:12px 20px;text-align:center;font-weight:600}
+.hero{width:170px;height:170px;align-self:center}
+button.back{align-self:flex-start;background:var(--back);border-color:var(--back);color:#141a3a;padding:8px 18px;border-radius:99px;font-size:14px}
+button.back:hover{border-color:var(--ink)}
+.badge .in{padding:20px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.score{font:400 108px/1 var(--display);font-variant-numeric:tabular-nums}.score small{font-size:24px;color:var(--muted)}.score span{font-size:54px;margin-left:4px}
+.issuer{position:relative;align-self:center;margin-top:14px;padding:24px 66px 24px 0;font:400 19px/1.3 var(--display);white-space:nowrap}
+.notice{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.crew{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.crew .hero{width:100%;height:auto}
+.crew p{grid-column:1/-1;text-align:center;font:400 20px var(--display)}
+.seal{position:absolute;right:0;top:50%;width:60px;height:60px;transform:translateY(-50%) rotate(-8deg);opacity:.88}
+.type{font:400 28px/1.3 var(--display);background:var(--pop);color:#141a3a;align-self:center;padding:4px 14px;transform:rotate(-2deg)}
+.bar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}.bar b{font-variant-numeric:tabular-nums}
+.bar .track{grid-column:1/-1;position:relative;padding:4px 0}
+.bar .track::after{content:"";position:absolute;left:70%;top:0;bottom:0;width:3px;margin-left:-1px;background:#d92b2b;border-radius:2px}
+.safe{font-size:11px;background:#d92b2b;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px}
+.legend{font-size:13px;color:var(--muted);text-align:right}.legend i{display:inline-block;width:3px;height:12px;background:#d92b2b;margin-right:6px;vertical-align:-1px}
+ol{margin:0;padding-left:20px} li{margin-bottom:6px}
+details{font-size:14px;color:var(--muted)} a{color:var(--blue)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const AREA={use:'업무에 AI 활용',ppl:'사람과 교육',data:'데이터와 일하는 방식',cul:'조직문화'};
+// 모든 문항은 '그렇다'일수록 점수가 높습니다
+const Q=[
+['use','회의록이나 메일 초안 같은 건 AI에게 먼저 시켜 보는 직원이 흔하다.'],
+['use','"그 일, AI 덕에 얼마나 줄었어?"라고 물으면 숫자나 사례로 답할 수 있다.'],
+['use','업무에 써도 되는 AI 도구와, 거기에 넣으면 안 되는 정보를 직원들이 알고 있다.'],
+['ppl','근무시간에 AI를 만지작거려도 "일 안 하고 뭐 해?" 소리를 안 듣는다.'],
+['ppl','AI를 배울 시간이나 비용을 회사가 진짜로 내준다. (말로만 말고)'],
+['ppl','"이거 AI로 어떻게 해?" 하고 달려갈 사내 고수가 한 명은 있다.'],
+['data','작년 자료를 찾을 때 "그거 김 과장님 PC에 있을걸" 대신 바로 꺼낸다.'],
+['data','담당자가 휴가를 가도 일하는 방법이 문서에 남아 있어 업무가 굴러간다.'],
+['data','출력해서 서명받고 다시 스캔하는 일은 거의 없다.'],
+['cul','신입이 "이건 AI로 하면 안 돼요?" 하면 일단 해 보라고 한다.'],
+['cul','새로 시도했다가 망해도 "누가 그랬어?"보다 "뭘 배웠어?"를 먼저 묻는다.'],
+['cul','대표나 결정권자가 직접 AI를 써 보고 그 이야기를 한다.']];
+const AGREE=['전혀 아니다','별로 아니다','음… 반반','대체로 그렇다','완전 우리 회사'];
+const MISSION={
+use:['반복 업무 하나를 골라 AI로 해 보고, 걸린 시간을 전후로 적기','AI에 넣으면 안 되는 정보 세 가지를 정해 전 직원에게 알리기'],
+ppl:['한 주에 30분, "AI로 이거 해 봤어요" 자랑 시간 열기','AI를 제일 잘 쓰는 사람을 사내 고수로 임명하고 간식 지원하기'],
+data:['가장 자주 찾는 자료를 공유 폴더 한 곳에 모으기','한 사람만 아는 업무 하나를 한 장짜리 문서로 남기기'],
+cul:['대표가 AI로 해 본 일 하나를 (실패담도 좋으니) 직접 공유하기','직원 제안 하나를 골라 2주짜리 작은 실험으로 해 보기']};
+// 설정
+const COUNTER='axelrick'; // GoatCounter 코드
+const LINK='https://axelrick-jpg.github.io/ai-license/company/';
+const ISSUER='나홀로취업지원청장 백승렬';
+const SEAL=`<svg class="seal" viewBox="0 0 70 70" role="img" aria-label="빨간 도장" fill="#d92b2b"><rect x="3" y="3" width="64" height="64" rx="8" fill="none" stroke="#d92b2b" stroke-width="5"/><g font-family="Black Han Sans,sans-serif" font-size="18" text-anchor="middle"><text x="35" y="30">나홀로</text><text x="35" y="54">청장인</text></g></svg>`;
+if(COUNTER){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${COUNTER}.goatcounter.com/count`;document.head.appendChild(g)}
+function track(name){window.goatcounter?.count?.({path:name,event:true})}
+let S={step:-1,a:[]}; // 저장하지 않으므로 접속하면 항상 첫 화면
+const app=document.getElementById('app');
+function el(html){app.innerHTML=html;window.scrollTo(0,0)}
+function scores(a){ // 1~5점 답을 0~100점으로, 영역은 3문항 평균, 총점은 4영역 평균
+ const r={};
+ for(const k in AREA){const v=a.filter((_,i)=>Q[i][0]===k);r[k]=v.reduce((s,x)=>s+(x-1)*25,0)/v.length}
+ r.total=Math.round(Object.keys(AREA).reduce((s,k)=>s+r[k],0)/4);
+ return r}
+const TYPES={
+rocket:['AI 우주선 주식회사','이미 대기권 돌파. 옆 회사가 "그거 어떻게 해요?" 하고 견학 올 상입니다.'],
+use:['일단 써 보는 돌격대','도구부터 켜고 보는 행동파. 이제 규칙과 기록만 따라오면 로켓이 됩니다.'],
+ppl:['열공 서당 주식회사','배우려는 사람은 넘칩니다. 배운 걸 실제 업무에 풀어놓을 차례!'],
+data:['정리의 달인 상회','서랍마다 이름표가 붙은 회사. AI가 제일 좋아하는 밥상은 차려졌으니 숟가락만 드세요.'],
+cul:['화기애애 사랑방','"해 봐!"가 통하는 따뜻한 회사. 분위기는 만점, 이제 진짜 해 보면 됩니다.'],
+boat:['시동 거는 통통배','어느 쪽으로도 치우치지 않고 통통통. 방향 하나만 정하면 속도가 붙습니다.'],
+fax:['팩스 사랑 박물관','"삐— 지지직" 전통을 지키는 회사. 괜찮아요, 첫걸음은 아래 할 일에 적혀 있습니다.']};
+function type(r){
+ if(r.total>=80)return TYPES.rocket;
+ if(r.total<35)return TYPES.fax;
+ const keys=Object.keys(AREA),v=keys.map(k=>r[k]);
+ if(Math.max(...v)-Math.min(...v)<17)return TYPES.boat;
+ return TYPES[keys[v.indexOf(Math.max(...v))]]}
+// 캐릭터: 직접 그린 SVG
+const O='stroke="#141a3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+const eyes=(x,y)=>`<circle cx="${x-10}" cy="${y}" r="3.5" fill="#141a3a"/><circle cx="${x+10}" cy="${y}" r="3.5" fill="#141a3a"/>`;
+const happy=(x,y)=>`<path d="M${x-15} ${y}q5-7 10 0M${x+5} ${y}q5-7 10 0" fill="none" ${O}/>`;
+const smile=(x,y)=>`<path d="M${x-8} ${y}q8 9 16 0" fill="none" ${O}/>`;
+const blush=(x,y)=>`<circle cx="${x-17}" cy="${y}" r="4" fill="#ff8a8a"/><circle cx="${x+17}" cy="${y}" r="4" fill="#ff8a8a"/>`;
+const ART={
+'AI 우주선 주식회사':['#cfe0ff',`<path d="M44 72L24 96l22-4zM76 72l20 24-22-4z" fill="#ff7a59" ${O}/><path d="M60 10q28 22 18 82H42Q32 32 60 10z" fill="#fff" ${O}/><circle cx="60" cy="50" r="19" fill="#ffd7b5" ${O}/>${happy(60,49)}${smile(60,57)}<path d="M48 96q12 30 24 0z" fill="#ffc21a" ${O}/><path d="M20 30v12M14 36h12M98 46v10M93 51h10" ${O}/>`],
+'일단 써 보는 돌격대':['#ffd1c2',`<path d="M60 30V16" ${O}/><circle cx="60" cy="14" r="6" fill="#ffd93d" ${O}/><rect x="30" y="30" width="60" height="50" rx="14" fill="#b9bfd3" ${O}/>${eyes(60,52)}<path d="M48 65q12 11 24 0z" fill="#fff" ${O}/><rect x="42" y="83" width="36" height="24" rx="6" fill="#2b46e0" ${O}/><path d="M42 90L22 72M78 90l20-18" fill="none" ${O}/><path d="M22 72V46" ${O}/><path d="M22 46h20l-6 8 6 8H22z" fill="#e0453a" ${O}/><path d="M50 107v10M70 107v10" ${O}/>`],
+'열공 서당 주식회사':['#bfe8a8',`<circle cx="60" cy="54" r="26" fill="#ffd7b5" ${O}/>${eyes(60,56)}<circle cx="50" cy="56" r="10" fill="none" ${O}/><circle cx="70" cy="56" r="10" fill="none" ${O}/>${smile(60,70)}<path d="M20 30l40-18 40 18-40 16z" fill="#141a3a" ${O}/><path d="M92 34v20" ${O}/><circle cx="92" cy="57" r="5" fill="#ffd93d" ${O}/><path d="M16 88q22-10 44 4q22-14 44-4v22q-22-8-44 4q-22-12-44-4z" fill="#fff" ${O}/><path d="M60 92v22M26 96l24 4M70 100l24-4" fill="none" ${O}/>`],
+'정리의 달인 상회':['#ffe9a8',`<rect x="28" y="20" width="64" height="88" rx="8" fill="#c98a4b" ${O}/><path d="M28 72h64M28 90h64" ${O}/><path d="M50 81h20M50 99h20" ${O}/>${eyes(60,44)}${smile(60,55)}${blush(60,54)}<path d="M38 108v8M82 108v8" ${O}/><path d="M76 20l8-12h14l-6 14z" fill="#5fd078" ${O}/><path d="M14 48l6 7 12-14" fill="none" ${O}/>`],
+'화기애애 사랑방':['#ffc9e3',`<path d="M26 58h68v50H26z" fill="#fff" ${O}/><path d="M16 62L60 24l44 38z" fill="#e0453a" ${O}/>${happy(60,75)}<path d="M50 84q10 14 20 0z" fill="#a8323a" ${O}/>${blush(60,85)}<path d="M28 20c-8-12-22 2 0 16 22-14 8-28 0-16zM94 26c-6-9-17 1 0 12 17-11 6-21 0-12z" fill="#ff5c77" ${O}/>`],
+'시동 거는 통통배':['#c4f0ee',`<path d="M58 44V16" ${O}/><path d="M60 18h24l-7 8 7 8H60z" fill="#ffd93d" ${O}/><rect x="36" y="42" width="48" height="40" rx="10" fill="#fff" ${O}/>${eyes(60,59)}${smile(60,68)}<path d="M14 80h92l-14 24H30z" fill="#ff7a59" ${O}/><path d="M10 110q10-8 20 0t20 0t20 0t20 0t20 0" fill="none" stroke="#2b46e0" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="50" r="5" fill="#fff" ${O}/><circle cx="18" cy="38" r="7" fill="#fff" ${O}/>`],
+'팩스 사랑 박물관':['#d5d9e6',`<path d="M38 58V16h44v42" fill="#fff" ${O}/><path d="M46 28h28M46 38h20M46 48h24" fill="none" ${O}/><rect x="18" y="56" width="84" height="50" rx="10" fill="#eecdb4" ${O}/><path d="M46 74h12M66 74h12" ${O}/><ellipse cx="62" cy="90" rx="6" ry="4" fill="#141a3a"/><rect x="23" y="62" width="14" height="38" rx="7" fill="#5a4636" ${O}/><path d="M88 30h10l-10 10h10M98 14h8l-8 8h8" fill="none" ${O}/>`]};
+const hero=n=>`<svg class="hero" viewBox="0 0 120 120" role="img" aria-label="${n} 캐릭터"><circle cx="60" cy="60" r="58" fill="${ART[n][0]}"/>${ART[n][1]}</svg>`;
+function bar(n,v){v=Math.round(v);return`<div class="bar"><span>${n}${v>=70?'<em class="safe" style="font-style:normal">안정권</em>':''}</span><b>${v}</b><div class="track"><div class="progress"><i style="width:${v}%"></i></div></div></div>`}
+function render(){
+ if(S.step<0){el(`<h1 style="font-size:36px">AI 시대,<br><mark>우리 회사</mark> 적응력<br>몇 점일까요?</h1>
+  <p>대표나 담당자 한 분이 12문항, 약 2분. 100점 만점 <b>기업 생존 면허증</b>을 발급해 드려요.</p>
+  <div class="crew">${Object.keys(ART).map(hero).join('')}<p>우리 회사는 어디?</p></div>
+  <p><b>이 검사는 어떠한 개인정보도 수집하지 않습니다.</b><br><span class="muted">접속·검사 횟수만 집계합니다.</span></p>
+  <button class="main" id="go">진단 시작하기</button>
+  <p class="muted">재미로 보는 진단입니다. 문항과 점수는 검증되지 않았습니다. 회사명은 묻지 않고, 답은 저장하거나 전송하지 않습니다.</p>`);
+  document.getElementById('go').onclick=()=>{S={step:0,a:[]};track('company-start');render()};return}
+ if(S.step<Q.length){const [k,t]=Q[S.step];
+  el(`<div class="progress"><i style="width:${S.step/Q.length*100}%"></i></div>
+  <p class="muted">${S.step+1} / ${Q.length} · ${AREA[k]}</p>
+  <h2>${t}</h2><div class="stack">${AGREE.map((x,i)=>`<button data-v="${i+1}" class="${S.a[S.step]===i+1?'on':''}">${x}</button>`).join('')}</div>
+  <button class="back" id="back">← 이전으로</button>`);
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.a[S.step]=+b.dataset.v;S.step++;if(S.step===Q.length)track('company-done');render()});
+  document.getElementById('back').onclick=()=>{S.step--;render()};return}
+ const r=scores(S.a),[name,desc]=type(r);
+ const weak=Object.keys(AREA).sort((a,b)=>r[a]-r[b]);
+ const missions=[MISSION[weak[0]][0],MISSION[weak[0]][1],MISSION[weak[1]][0]];
+ el(`<div class="badge"><header>AI 시대 기업 생존 면허증</header><div class="in">
+  ${hero(name)}
+  <div class="score">${r.total}<small>/100</small><span>점</span></div><div class="type">${name}</div><p>${desc}</p><div class="issuer">${ISSUER}${SEAL}</div><p class="notice">※ 본 면허증은 정부지원금이나 투자 유치에 전혀 도움이 되지 않습니다.</p></div></div>
+  <p class="legend"><i></i>빨간 선 = 안정권 70점</p>
+  ${bar('종합 적응력',r.total)}
+  <h2>영역별 점수</h2>
+  ${Object.keys(AREA).map(k=>bar(AREA[k],r[k])).join('')}
+  <h2>이번 달 할 일</h2><ol>${missions.map(m=>`<li>${m}</li>`).join('')}</ol>
+  <button class="main" id="copy">공유 문구 복사하기</button><p class="muted" id="msg"></p>
+  <button id="again">다시 진단하기</button>
+  <details><summary>점수는 어떻게 만들었나요?</summary>
+  <p>문항마다 0~100점(25점 간격)으로 바꾸고, 영역 점수는 3문항 평균, 총점은 4개 영역 평균입니다. 문항과 점수, 유형은 재미로 만든 것이며 타당성 검증을 거치지 않았습니다. 한 사람의 답이라 회사 전체의 모습과 다를 수 있습니다.</p></details>`);
+ document.getElementById('copy').onclick=async()=>{const t=`우리 회사 AI 적응력 진단해 봤어요. ${r.total}점, '${name}'!\n거기 회사는 몇 점? ${LINK}\n(${ISSUER} 발급)`,m=document.getElementById('msg');
+  try{await navigator.clipboard.writeText(t);m.textContent='복사했어요: '+t}catch(e){m.textContent='복사가 막혀 있어요. 직접 복사해 주세요: '+t}};
+ document.getElementById('again').onclick=()=>{S={step:-1,a:[]};render()}}
+render();
+</script>
+</body>
+</html>
